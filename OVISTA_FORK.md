@@ -1,4 +1,4 @@
-﻿# OVISTA fork of Xray-core
+# OVISTA fork of Xray-core
 
 This directory is [Xray-core](https://github.com/XTLS/Xray-core)
 **v1.260327.0** (MPL-2.0, see `LICENSE`), modified by OVISTA so that it
@@ -15,7 +15,7 @@ implementation (`ovista/internal/ss2022`, registered by
 
 The files below are "Modifications" in the MPL-2.0 sense. Their source must
 be available to everyone who receives a binary containing them (MPL-2.0
-Â§3.2). Publish this directory (public repository or source archive) and put
+§3.2). Publish this directory (public repository or source archive) and put
 the URL here and in the apps' licence entry:
 
     Source of the modified files: https://github.com/shehroz65/xray-core-ovista
@@ -63,4 +63,8 @@ and the chacha20 2022 method are not available. OVISTA never used them.
 4. `go run ./tools/licensecheck` (root): must pass. Then
    `go test ./internal/ss2022/... ./internal/tunnel ./internal/appclient` and,
    in `tools/ss2022interop`, `go test ./...`.
-5. Update the version at the top of this file and publish the new source.
+5. Update the version at the top of this file and publish the new source:
+   in a clone of https://github.com/shehroz65/xray-core-ovista, check out the
+   new upstream tag, copy this directory over it, commit and push to the
+   `ovista` branch (default branch). Ship no build whose Xray files differ
+   from what is published there.
