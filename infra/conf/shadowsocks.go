@@ -3,8 +3,6 @@ package conf
 import (
 	"strings"
 
-	"github.com/sagernet/sing-shadowsocks/shadowaead_2022"
-	C "github.com/sagernet/sing/common"
 	"github.com/xtls/xray-core/common/errors"
 	"github.com/xtls/xray-core/common/protocol"
 	"github.com/xtls/xray-core/common/serial"
@@ -51,7 +49,7 @@ type ShadowsocksServerConfig struct {
 func (v *ShadowsocksServerConfig) Build() (proto.Message, error) {
 	errors.PrintNonRemovalDeprecatedFeatureWarning("Shadowsocks (with no Forward Secrecy, etc.)", "VLESS Encryption")
 
-	if C.Contains(shadowaead_2022.List, v.Cipher) {
+	if is2022(v.Cipher) {
 		return buildShadowsocks2022(v)
 	}
 
@@ -204,7 +202,7 @@ func (v *ShadowsocksClientConfig) Build() (proto.Message, error) {
 
 	if len(v.Servers) == 1 {
 		server := v.Servers[0]
-		if C.Contains(shadowaead_2022.List, server.Cipher) {
+		if is2022(server.Cipher) {
 			if server.Address == nil {
 				return nil, errors.New("Shadowsocks server address is not set.")
 			}
@@ -228,7 +226,7 @@ func (v *ShadowsocksClientConfig) Build() (proto.Message, error) {
 
 	config := new(shadowsocks.ClientConfig)
 	for _, server := range v.Servers {
-		if C.Contains(shadowaead_2022.List, server.Cipher) {
+		if is2022(server.Cipher) {
 			return nil, errors.New("Shadowsocks 2022 accept no multi servers")
 		}
 		if server.Address == nil {
@@ -263,4 +261,14 @@ func (v *ShadowsocksClientConfig) Build() (proto.Message, error) {
 	}
 
 	return config, nil
+}
+
+// is2022 reports a Shadowsocks 2022 method. OVISTA fork: replaces
+// sing-shadowsocks' shadowaead_2022.List (GPL); same three names.
+func is2022(method string) bool {
+	switch method {
+	case "2022-blake3-aes-128-gcm", "2022-blake3-aes-256-gcm", "2022-blake3-chacha20-poly1305":
+		return true
+	}
+	return false
 }

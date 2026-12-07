@@ -10,10 +10,10 @@ import (
 	"net/netip"
 	"os"
 	"sync"
+	"syscall"
 
 	"golang.org/x/sys/unix"
 
-	"github.com/sagernet/sing/common/control"
 	"github.com/vishvananda/netlink"
 	"github.com/xtls/xray-core/common/errors"
 	wgtun "golang.zx2c4.com/wireguard/tun"
@@ -48,8 +48,17 @@ func allocateIPv6TableIndex() int {
 
 func newDeviceNet(interfaceName string) *deviceNet {
 	var dialer net.Dialer
-	bindControl := control.BindToInterface(control.NewDefaultInterfaceFinder(), interfaceName, -1)
-	dialer.Control = control.Append(dialer.Control, bindControl)
+	// OVISTA fork: SO_BINDTODEVICE directly instead of sing's
+	// control.BindToInterface (GPL).
+	dialer.Control = func(network, address string, c syscall.RawConn) error {
+		var bindErr error
+		if err := c.Control(func(fd uintptr) {
+			bindErr = unix.BindToDevice(int(fd), interfaceName)
+		}); err != nil {
+			return err
+		}
+		return bindErr
+	}
 	return &deviceNet{dialer: dialer}
 }
 
